@@ -20,3 +20,12 @@ add_executable(PetChirpResolveTest tools/resolve_test.cpp ${PCS_GAME_SOURCES})
 target_include_directories(PetChirpResolveTest PRIVATE src)
 target_compile_definitions(PetChirpResolveTest PRIVATE ${PCS_DEFS})
 target_compile_options(PetChirpResolveTest PRIVATE ${PCS_OPTS})
+
+# The plugin: PetChirpSettings.asi
+add_subdirectory(third_party/minhook)
+add_library(PetChirpSettings SHARED src/main.cpp src/voice.cpp src/policy.cpp src/config.cpp ${PCS_GAME_SOURCES})
+target_include_directories(PetChirpSettings PRIVATE src)
+target_compile_definitions(PetChirpSettings PRIVATE ${PCS_DEFS})
+target_compile_options(PetChirpSettings PRIVATE ${PCS_OPTS})
+set_target_properties(PetChirpSettings PROPERTIES SUFFIX ".asi")
+target_link_libraries(PetChirpSettings PRIVATE minhook)
