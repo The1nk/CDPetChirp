@@ -9,7 +9,14 @@
 static const pcs::PetRule* find_rule(const pcs::Settings& s, std::uint16_t species)
 {
     for (const auto& r : s.pets)
-        if (r.species == species) return &r;
+        if (r.name.empty() && r.species == species) return &r;
+    return nullptr;
+}
+
+static const pcs::PetRule* find_named(const pcs::Settings& s, const char* name)
+{
+    for (const auto& r : s.pets)
+        if (r.name == name) return &r;
     return nullptr;
 }
 
@@ -20,20 +27,21 @@ TEST(test_default_ini_parses_to_spec_defaults)
     CHECK(w.empty());
     CHECK(!s.verbose);
     CHECK(s.pets.size() == 2);
-    auto* wy = find_rule(s, 0x1A17);
+    auto* wy = find_named(s, "Baby Wyvern");
     CHECK(wy && wy->min_ms == 60000 && !wy->off && wy->at_camp);
-    auto* cat = find_rule(s, 0x19E0);
+    auto* cat = find_named(s, "Abyss Heuklang");
     CHECK(cat && cat->min_ms == 0 && !cat->off && !cat->at_camp);
 }
 
 TEST(test_parse_section_spellings)
 {
     std::vector<std::string> w;
-    auto s = pcs::parse_settings("[1a17]\nOff=true\n[ 0x19E0 ] ; cat\nAtCamp = yes # here\n[Kitty]\nOff=true\n", &w);
+    auto s = pcs::parse_settings("[1a17]\nOff=true\n[ 0x19E0 ] ; cat\nAtCamp = yes # here\n[Kitty]\nOff=true\n[Options2=]\nOff=true\n", &w);
     CHECK(find_rule(s, 0x1A17) && find_rule(s, 0x1A17)->off);
     CHECK(find_rule(s, 0x19E0) && find_rule(s, 0x19E0)->at_camp);
-    CHECK(s.pets.size() == 2);
-    CHECK(w.size() == 1); // [Kitty]
+    CHECK(find_named(s, "Kitty") && find_named(s, "Kitty")->off); // a name section now
+    CHECK(s.pets.size() == 3);
+    CHECK(w.size() == 1); // [Options2=]
 }
 
 TEST(test_parse_bad_values)
@@ -124,4 +132,13 @@ TEST(test_parse_more_odd_lines)
     CHECK(find_rule(s, 0x1A17) && find_rule(s, 0x1A17)->off);              // header without ']' still names it
     CHECK(find_rule(s, 0x19E0) && find_rule(s, 0x19E0)->at_camp);          // CRLF lines
     CHECK(w.size() == 2);
+}
+
+TEST(test_name_sections)
+{
+    std::vector<std::string> w;
+    auto s = pcs::parse_settings("[Baby Wyvern]\nOff=true\n[baby wyvern]\nAtCamp=true\n[Kliff]\nOff=true\n", &w);
+    CHECK(s.pets.size() == 1);
+    CHECK(find_named(s, "Baby Wyvern") && find_named(s, "Baby Wyvern")->off && find_named(s, "Baby Wyvern")->at_camp);
+    CHECK(w.size() == 1); // [Kliff]
 }

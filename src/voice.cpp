@@ -46,7 +46,7 @@ std::uint64_t __fastcall voice_fire_hook(std::uint64_t handler, std::uint64_t ou
             return out;
         }
     } else if (v == pcs::Verdict::NotOurs) {
-        if (kind == pcs::ActorKind::Child && g_throttle->first_unknown_child(species))
+        if (kind == pcs::ActorKind::Child && g_throttle->take_new_creature(species, kind))
             LOG("something following you called: species %04X. If it is a pet, add [%04X] to PetChirpSettings.ini to set it.", species,
                 species);
         return g_orig(handler, out, a3, a4, actor_ref, a6, a7, a8, a9, a10);

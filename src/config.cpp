@@ -7,16 +7,17 @@
 
 const char pcs::kDefaultIni[] =
     "; Pet Chirp Settings - how often each of your pets may call. Changes apply on the next game start.\n"
-    "; Sections are pet species codes (see PetChirpSettings.log: \"something following you called: species ...\").\n"
+    "; Sections are your pets' and mounts' names as the game shows them (or species codes like [1A17]).\n"
+    "; New ones are added at the end of this file the first time they call.\n"
     "[Options]\n"
     "Verbose = false            ; log every call of a configured pet (played / skipped)\n"
     "\n"
-    "[1A17]                     ; Baby Wyvern\n"
+    "[Baby Wyvern]\n"
     "MinSecondsBetween = 60     ; at most one call a minute (0 = as the game does)\n"
     "Off = false                ; true = never\n"
-    "AtCamp = true              ; also when it is not following you (e.g. at camp); also covers wild creatures of this species\n"
+    "AtCamp = true              ; also when it is not following you (e.g. at camp); also covers wild creatures of this kind\n"
     "\n"
-    "[19E0]                     ; Abyss cat\n"
+    "[Abyss Heuklang]           ; the Abyss cat\n"
     "MinSecondsBetween = 0\n";
 
 namespace {
@@ -35,21 +36,6 @@ bool iequals(std::string_view a, std::string_view b)
     if (a.size() != b.size()) return false;
     for (size_t i = 0; i < a.size(); ++i)
         if (std::tolower(static_cast<unsigned char>(a[i])) != std::tolower(static_cast<unsigned char>(b[i]))) return false;
-    return true;
-}
-
-// "1A17", "1a17", "0x1A17": 1-4 hex digits.
-bool parse_species(std::string_view s, std::uint16_t& out)
-{
-    if (s.size() > 2 && s[0] == '0' && (s[1] == 'x' || s[1] == 'X')) s.remove_prefix(2);
-    if (s.empty() || s.size() > 4) return false;
-    std::uint32_t v = 0;
-    for (char c : s) {
-        if (!std::isxdigit(static_cast<unsigned char>(c))) return false;
-        v = v * 16 + static_cast<std::uint32_t>(std::isdigit(static_cast<unsigned char>(c)) ? c - '0' : std::tolower(c) - 'a' + 10);
-    }
-    if (v == 0xFFFF) return false; // (what an unreadable species reads as: never a pet)
-    out = static_cast<std::uint16_t>(v);
     return true;
 }
 
@@ -87,15 +73,25 @@ pcs::Settings pcs::parse_settings(std::string_view text, std::vector<std::string
             std::uint16_t species = 0;
             if (iequals(name, "Options")) {
                 section = Section::Options;
-            } else if (parse_species(name, species)) {
+            } else if (parse_species_code(name, species) && species != kNoSpecies) { // a code: [1A17]
                 section = Section::Pet;
                 pet = s.pets.size();
                 for (size_t i = 0; i < s.pets.size(); ++i)
-                    if (s.pets[i].species == species) pet = i;
+                    if (s.pets[i].name.empty() && s.pets[i].species == species) pet = i;
                 if (pet == s.pets.size()) s.pets.push_back({species});
-            } else {
+            } else if (parse_species_code(name, species) || name.empty() || name.size() > 64 ||
+                       name.find_first_of("[]=") != std::string_view::npos) {
                 section = Section::Ignored;
-                warn(warnings, "[" + std::string(name) + "] is not a species code (like [1A17]); its settings are ignored");
+                warn(warnings, "[" + std::string(name) + "] is neither a creature's name nor a species code; its settings are ignored");
+            } else if (is_playable_name(name)) {
+                section = Section::Ignored;
+                warn(warnings, "[" + std::string(name) + "] is one of your characters, not a pet; its settings are ignored");
+            } else { // a name: [Baby Wyvern]
+                section = Section::Pet;
+                pet = s.pets.size();
+                for (size_t i = 0; i < s.pets.size(); ++i)
+                    if (!s.pets[i].name.empty() && same_name(s.pets[i].name, name)) pet = i;
+                if (pet == s.pets.size()) s.pets.push_back({0, std::string(name)});
             }
             continue;
         }
