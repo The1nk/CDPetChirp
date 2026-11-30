@@ -60,3 +60,10 @@ The gap is real time: after a long pause or a menu, a pet may call once right aw
 
 `build.cmd` (Visual Studio 2022 or later with the C++ tools): builds the plugin, runs the unit tests, and checks the
 game addresses against `CrimsonDesert.exe` on disk (`PetChirpResolveTest`).
+
+## Credits
+
+- `src/resolver.*`, `src/game.*` and `src/log.*` come from [Gear Hide Wheel](https://github.com/ralexms/CDGearHideWheel)
+  (MIT, `third_party/GearHideWheel-LICENSE.txt`), which derives in part from Outfit Manager by Strahlimeier
+  (MIT, `third_party/OutfitManager-LICENSE.txt`).
+- [MinHook](https://github.com/TsudaKageyu/minhook) v1.3.4 (BSD 2-Clause, `third_party/minhook/LICENSE.txt`).
