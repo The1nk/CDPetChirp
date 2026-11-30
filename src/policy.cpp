@@ -131,6 +131,8 @@ pcs::Verdict pcs::Throttle::decide(std::uint16_t species, ActorKind kind, std::u
 
 std::optional<std::string> pcs::Throttle::take_new_creature(std::uint16_t species, ActorKind kind)
 {
+    // (Kliff's other codes: excluded by code too, so they are never added even when names are unavailable)
+    if (species == 0x0A8A || species == 0x0A90 || species == 0x0A91) return std::nullopt;
     if (kind != ActorKind::Child || species == kNoSpecies || is_playable(species) || code_rules_.count(species))
         return std::nullopt;
     {

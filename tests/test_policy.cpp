@@ -189,3 +189,12 @@ TEST(test_name_lookup_cached)
     t.decide(0x2222, pcs::ActorKind::Normal, 0); // a normal actor with no AtCamp name rule: no lookup
     CHECK(calls == 1);
 }
+
+TEST(test_kliff_variants_never_added_without_names)
+{
+    pcs::Throttle t(pcs::Settings{}, [](std::uint16_t) { return std::string(); }); // names unavailable
+    CHECK(!t.take_new_creature(0x0A8A, pcs::ActorKind::Child));
+    CHECK(!t.take_new_creature(0x0A90, pcs::ActorKind::Child));
+    CHECK(!t.take_new_creature(0x0A91, pcs::ActorKind::Child));
+    CHECK(t.take_new_creature(0x100E, pcs::ActorKind::Child) == std::optional<std::string>("100E"));
+}

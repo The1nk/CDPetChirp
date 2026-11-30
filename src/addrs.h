@@ -21,6 +21,7 @@ extern std::uint64_t kRvaSpeciesInfo;        // info* (const u16* species): crea
 extern std::uint64_t kRvaDefaultSpeciesInfo; // -> the default (unknown) creature info
 extern std::uint64_t kOffInfoName;           // info -> text object; its vfunc 1 (text, 0): the display name (UTF-8)
 extern bool g_names_ok;                      // both name addresses resolved (names do not gate the calls)
+extern int g_name_witnesses;                 // inlined name reads confirming kOffInfoName at start-up (-1: contradicted)
 
 extern int g_offsets_confirmed; // offsets the game's own code agreed on at the last resolve (0..2)
 

@@ -11,46 +11,6 @@
 #include <cstdio>
 #include <cstring>
 
-// The species name offset has no runtime witness (the game reads it in inlined code only). Offline: every inlined
-// species lookup that reads the name right after must use the getter's table and kOffInfoName; returns how many
-// do (-1 if one reads another table, i.e. the pattern no longer means what it did).
-static int name_offset_witnesses(std::uint64_t base)
-{
-    const std::uint64_t getter = base + pcs::kRvaSpeciesInfo;
-    std::int32_t d = 0;
-    std::memcpy(&d, reinterpret_cast<const void*>(getter + 10), 4);
-    const std::uint64_t table = getter + 14 + d; // the getter's mov rcx, [rip+table]
-    const std::uint32_t off = static_cast<std::uint32_t>(pcs::kOffInfoName);
-    // mov rcx,[rip+t]; call; mov rcx,[rip+def]; test rax,rax; cmovnz rcx,rax; mov rcx,[rcx+off]; mov rax,[rcx]; xor edx,edx; call [rax+8]
-    const int pat[] = {0x48, 0x8B, 0x0D, -1, -1, -1, -1, 0xE8, -1, -1, -1, -1, 0x48, 0x8B, 0x0D, -1, -1, -1, -1, 0x48, 0x85, 0xC0,
-                       0x48, 0x0F, 0x45, 0xC8, 0x48, 0x8B, 0x89, -2, -2, -2, -2, 0x48, 0x8B, 0x01, 0x33, 0xD2, 0xFF, 0x50, 0x08};
-    auto nt = reinterpret_cast<const IMAGE_NT_HEADERS64*>(base + reinterpret_cast<const IMAGE_DOS_HEADER*>(base)->e_lfanew);
-    auto sec = IMAGE_FIRST_SECTION(nt);
-    int n = 0;
-    for (unsigned i = 0; i < nt->FileHeader.NumberOfSections; ++i, ++sec) {
-        if (!(sec->Characteristics & IMAGE_SCN_MEM_EXECUTE)) continue;
-        const auto* b = reinterpret_cast<const unsigned char*>(base + sec->VirtualAddress);
-        const size_t len = std::min<size_t>(sec->Misc.VirtualSize, sec->SizeOfRawData);
-        for (size_t k = 0; k + sizeof pat / sizeof *pat <= len; ++k) {
-            size_t j = 0;
-            for (; j < sizeof pat / sizeof *pat; ++j) {
-                const int p = pat[j];
-                if (p == -2) { // the name offset itself
-                    if (b[k + j] != ((off >> (8 * (j - 29))) & 0xFF)) break;
-                } else if (p >= 0 && b[k + j] != p) {
-                    break;
-                }
-            }
-            if (j != sizeof pat / sizeof *pat) continue;
-            std::int32_t t = 0;
-            std::memcpy(&t, b + k + 3, 4);
-            if (base + sec->VirtualAddress + k + 7 + t != table) return -1;
-            ++n;
-        }
-    }
-    return n;
-}
-
 int wmain(int argc, wchar_t** argv)
 {
     if (argc < 2) {
@@ -97,7 +57,7 @@ int wmain(int argc, wchar_t** argv)
         std::printf("names: not resolved\n");
         ++bad;
     }
-    int witnesses = name_offset_witnesses(base);
+    const int witnesses = pcs::g_name_witnesses; // (counted at resolve time, as in the game)
     std::printf("name offset +0x%llX: %d witnesses\n", pcs::kOffInfoName, witnesses);
     if (witnesses < 10) ++bad;
     std::printf("%s\n", bad ? "RESOLVE TEST FAILED" : "resolve test ok");

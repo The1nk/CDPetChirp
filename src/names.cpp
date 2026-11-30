@@ -3,6 +3,7 @@
 #include "addrs.h"
 #include "log.h"
 #include "mem.h"
+#include "scan.h"
 
 #include <windows.h>
 #include <atomic>
@@ -14,23 +15,13 @@ std::atomic<bool> g_off{false}; // a lookup faulted: no more calls into the game
 using GetterFn = std::uint64_t(__fastcall*)(const std::uint16_t*);
 using TextFn = const char*(__fastcall*)(std::uint64_t, std::uint64_t);
 
-// The exe's largest executable section [lo, hi): where a real text vfunc must point.
-void code_range(std::uint64_t& lo, std::uint64_t& hi)
+std::atomic<bool> g_told{false}; // the first rejected lookup was logged (one line per session, for diagnosis)
+
+void reject(const char* why, std::uint16_t species, std::uint64_t addr)
 {
-    static std::uint64_t s_lo = 0, s_hi = 0;
-    if (!s_hi) {
-        auto nt = reinterpret_cast<const IMAGE_NT_HEADERS64*>(pcs::g_base + reinterpret_cast<const IMAGE_DOS_HEADER*>(pcs::g_base)->e_lfanew);
-        auto sec = IMAGE_FIRST_SECTION(nt);
-        std::uint64_t best = 0;
-        for (unsigned i = 0; i < nt->FileHeader.NumberOfSections; ++i, ++sec)
-            if ((sec->Characteristics & IMAGE_SCN_MEM_EXECUTE) && !(sec->Characteristics & IMAGE_SCN_MEM_WRITE) &&
-                sec->Misc.VirtualSize > best) {
-                best = sec->Misc.VirtualSize;
-                s_lo = pcs::g_base + sec->VirtualAddress;
-                s_hi = s_lo + best;
-            }
-    }
-    lo = s_lo, hi = s_hi;
+    if (!g_told.exchange(true))
+        LOG("names: a lookup was refused (%s, species %04X, +%llX); that creature goes by its code", why, species,
+            addr >= pcs::g_base ? addr - pcs::g_base : addr);
 }
 
 // (no C++ objects in the __try functions)
@@ -66,11 +57,13 @@ std::string pcs::species_name(std::uint16_t species)
     if (!g_names_ok || g_off) return {};
     std::uint64_t info = 0;
     if (!call_getter(species, info)) return switch_off(), std::string();
-    if (!info || info == rp(g_base + kRvaDefaultSpeciesInfo) || !readable(info + kOffInfoName, 8)) return {};
+    if (!info || info == rp(g_base + kRvaDefaultSpeciesInfo)) return {}; // (an unknown species: no name, nothing wrong)
+    if (!readable(info + kOffInfoName, 8)) return reject("info unreadable", species, info), std::string();
     const std::uint64_t text = rp(info + kOffInfoName), vt = text ? rp(text) : 0, fn = vt ? rp(vt + 8) : 0;
-    std::uint64_t lo = 0, hi = 0;
-    code_range(lo, hi);
-    if (!fn || fn < lo || fn >= hi) return {};
+    if (!text) return {}; // (a species without a name)
+    // a real text object's vtable lives in the exe's image, and its vfunc in one of the exe's executable sections
+    if (!in_module_image(g_base, vt)) return reject("vtable outside the game", species, vt), std::string();
+    if (!in_module_code(g_base, fn)) return reject("vfunc outside the game's code", species, fn), std::string();
     const char* s = nullptr;
     if (!call_text(fn, text, s)) return switch_off(), std::string();
     // the UTF-8 name: at most 64 bytes, NUL-terminated, read through the memory checks

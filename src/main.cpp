@@ -54,7 +54,11 @@ DWORD WINAPI init_thread(LPVOID)
 
     pcs::g_base = game::main_module().base;
     const bool all = pcs::resolve_addresses(dir + L"PetChirpSettings.cache", false);
-    LOG(pcs::g_names_ok ? "names: on" : "names: not available; name sections are ignored, code sections still work");
+    if (pcs::g_names_ok)
+        LOG("names: on (%d places in the game's code confirm where names are read)", pcs::g_name_witnesses);
+    else
+        LOG("names: not available (%d confirmations); name sections are ignored, code sections still work",
+            pcs::g_name_witnesses);
     pcs::start_ini_writer(dir + L"PetChirpSettings.ini");
     bool on = false;
     if (!pcs::calls_allowed(all, pcs::g_offsets_confirmed, 2))
