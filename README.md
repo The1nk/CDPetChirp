@@ -3,7 +3,7 @@
 Make your pets call less often, or not at all, separately for each kind of pet. Made for the Baby Wyvern, whose
 screech every 8 seconds pulls focus, but every pet can have its own setting.
 
-Status: **0.1.1.** Built for Crimson Desert 2.06.00 (Steam build 26949954).
+Status: **0.2.0.** Built for Crimson Desert 2.06.00 (Steam build 26949954).
 
 ## What it does
 
@@ -33,29 +33,45 @@ start.
 [Options]
 Verbose = false            ; log every call of a configured pet (played / skipped)
 
-[1A17]                     ; Baby Wyvern
+[Baby Wyvern]
 MinSecondsBetween = 60     ; at most one call a minute (0 = as the game does)
 Off = false                ; true = never
-AtCamp = true              ; also when it is not following you (e.g. at camp); also covers wild creatures of this species
+AtCamp = true              ; also when it is not following you (e.g. at camp); also covers wild creatures of this kind
 
-[19E0]                     ; Abyss cat
+[Abyss Heuklang]           ; the Abyss cat
 MinSecondsBetween = 0
 ```
 
-Each section is a pet's **species code**. To set a new pet, summon it and let it call: the log says
-`something following you called: species XXXX. If it is a pet, add [XXXX] to PetChirpSettings.ini to set it.` Add a
-section with that code and the settings you want. (Other followers show up too; your characters never do.)
+**Sections are your creatures' names, as the game shows them.** Case and surrounding spaces don't matter, and a name
+covers every kind of creature with that name. Species codes such as `[1A17]` still work, and a code section wins over
+a name section for the same creature.
+
+**Your pets and mounts add themselves.** The first time one of your own creatures calls and no section covers it, the
+mod adds a section for it at the end of the file, set to play as the game does:
+
+```ini
+[Royler]                   ; added by Pet Chirp Settings (species 100E)
+MinSecondsBetween = 0
+Off = false
+AtCamp = false
+```
+
+Change its values to quiet it, from the next game start. Nothing else in the file is ever changed. Your own
+characters are never added.
+
+**Names come in your game's language.** If you switch the game's language, name sections stop matching; species codes
+keep working (the log and the added sections show each creature's code). After a game update that moves things, the
+mod checks the game's own code and turns names off rather than guessing (`names: not available` in the log); code
+sections keep working.
 
 The gap is real time: after a long pause or a menu, a pet may call once right away.
 
 ## Not yet
 
 - Volume per pet.
-- Pet names instead of codes.
 - Telling your resting pet from a wild one at camp (until then, `AtCamp` covers both).
 - A meow the game plays as an ordinary sound effect (the cat jumping off your shoulder) is not a call and is not
   affected.
-
 ## Build
 
 `build.cmd` (Visual Studio 2022 or later with the C++ tools): builds the plugin, runs the unit tests, and checks the

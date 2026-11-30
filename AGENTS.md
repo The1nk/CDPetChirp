@@ -26,13 +26,16 @@ reasoning are in `docs/superpowers/specs/2026-11-30-pet-chirp-settings-design.md
 | `src/policy.*` | Pure decision logic: rules, `classify` (child / normal actor), `Throttle::decide` (one clock per species, thread-safe), `calls_allowed`. Unit-tested; no game access. |
 | `src/config.*` | `.ini`: `kDefaultIni` (must match the spec's default text), a tolerant parser (warnings, never fails), write-when-missing (never overwrite). Unit-tested. |
 | `src/mem.*` | Validated reads of game memory (`readable` via `VirtualQuery`, `rd`, `rp`, `writable`; asked fresh every time, never cached). |
-| `src/sigs.h`, `src/addrs.*` | Hand-written resolver recipes for the five game addresses and two offsets, plus `resolve_addresses`. |
+| `src/sigs.h`, `src/addrs.*` | Hand-written resolver recipes for the seven game addresses (five for the calls, two for names) and two offsets, plus `resolve_addresses` (which also runs the name-offset witness). |
+| `src/names.*` | `species_name`: the game's display name for a species code, through the getter and the name text object, with pre-checks and a last-resort SEH. |
+| `src/scan.*` | Pure checks on code bytes: `count_name_witnesses`, `in_module_code`, `in_module_image`. Unit-tested. |
+| `src/ini_writer.*` | The background thread that appends new creatures' sections (`append_section`) and logs them. |
 | `src/voice.*` | The hook on the VoiceSound fire function. |
-| `src/main.cpp` | `DllMain` (only inside `CrimsonDesert.exe`) and the init thread: log, settings, resolve, hook, "ready" line. |
+| `src/main.cpp` | `DllMain` (only inside `CrimsonDesert.exe`) and the init thread: log, settings, resolve, names on/off, writer thread, hook, "ready" line. |
 | `src/resolver.*`, `src/game.*`, `src/log.*` | Copied from [Gear Hide Wheel](https://github.com/ralexms/CDGearHideWheel) (MIT). Keep them in sync with that repo rather than diverging. |
 | `tools/resolve_test.cpp` | The offline harness (`PetChirpResolveTest`). |
 | `tools/probe.cpp` | A standalone reverse-engineering probe (not built by CMake; build it with `cl` from a VS prompt): `find <pattern>`, `dump <rva> <len>`, `calls <rva>`, `riprefs <rva>`, `vtable <rtti name>`, `getters`, `inlined`. Run: `probe.exe "<path>\CrimsonDesert.exe" <command> ...`. |
-| `spike/` | The throwaway spike (v1–v4) that found everything below. Reference only; never install it with the real plugin (both hook the same function). |
+| `spike/` | The throwaway spikes (v1–v4: the calls and ownership; `petchirp_names.cpp`, v5: names) that found everything below. Reference only; never install it with the real plugin (both hook the same function). |
 
 ## The game facts this depends on (2.06.00, Steam build 26949954, exe timestamp `0x6B07E5E9`)
 
@@ -51,6 +54,15 @@ reasoning are in `docs/superpowers/specs/2026-11-30-pet-chirp-settings-design.md
   - `ChildOnly` is not only pets: unidentified followers `100E` and `1AD5` showed up too, which is why the species
     must also match.
   - No pointer link from the player to a pet was found (two levels deep); ownership is probably by entity id.
+- **Names.** Species code to creature info: the standalone getter `+3E5590` (`const u16* key`; returns
+  `*(+736CF90)`, the default info, for an unknown key). The game's most-used table (`+73F2178`, 7,602 entries).
+  - `info + 0x110` is a text object; its vfunc 1 `(text, 0)` returns the display name in UTF-8, in the game's language.
+  - The offset has no witness in a resolved function. At start-up, `count_name_witnesses` counts the game's own
+    inlined "species lookup, then name" reads (45 on 2.06.00). Names stay off unless at least 10 agree on table, default
+    and offset, and none contradicts.
+  - Names repeat: "Wyvern" has 4 codes, "Herspia" 32, "Kliff" 4. A name section covers them all.
+  - Spike v5 looked up all codes at once and flushed a log line for each, which made a visible hitch. The plugin looks
+    up one species at a time, on its first call, and caches the result.
 - **Other sound events.** `ClientFrameEventSoundEvent` (fire `+7FC3A0`) carries the other sounds; the cat's
   leap-off-the-shoulder meow appears to be one. Never hook `ClientFrameEventKillSound`: its fire function (`+801050`)
   jumps into the game's protected code.
@@ -63,7 +75,11 @@ reasoning are in `docs/superpowers/specs/2026-11-30-pet-chirp-settings-design.md
   offset the game's code doesn't confirm (`calls_allowed`) means the call plays as the game does.
 - **Only the player's pets.** A `ChildOnly` actor with a configured species, or a `Normal` actor whose species has
   `AtCamp = true`.
-- **Before the original runs**, the hook does integer work only.
+- **Game calls (the name lookup) only on the hook's thread**, before the original runs (safe: the fire function has no
+  float arguments), at most once per species per session.
+- **Section headers the mod writes read back as the same thing** (`ini_header_for`): a name that looks like a code
+  (`Bee`, `Dead`), contains `[ ] ; # =` or a newline, is `Options`, or is longer than 64 bytes is written as its code.
+- **Appending only**: the writer adds at the end (`ab`), after a newline if needed; earlier lines are never touched.
 - **The `.ini` is never overwritten**, and a bad line never stops start-up.
 
 ## After a game update
