@@ -1,0 +1,15 @@
+cmake_minimum_required(VERSION 3.24)
+project(PetChirpSettings LANGUAGES C CXX)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+
+set(PCS_DEFS WIN32_LEAN_AND_MEAN NOMINMAX UNICODE _UNICODE _CRT_SECURE_NO_WARNINGS)
+set(PCS_OPTS /W4 /permissive- /utf-8)
+
+# Unit tests: the pure logic (no game).
+add_executable(PetChirpTests tests/test_main.cpp tests/test_policy.cpp src/policy.cpp)
+target_include_directories(PetChirpTests PRIVATE src tests)
+target_compile_definitions(PetChirpTests PRIVATE ${PCS_DEFS})
+target_compile_options(PetChirpTests PRIVATE ${PCS_OPTS})
