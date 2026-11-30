@@ -18,11 +18,19 @@ Status: **0.2.0.** Built for Crimson Desert 2.06.00 (Steam build 26949954).
 
 ## Install
 
-With an ASI loader in `<Crimson Desert>/bin64` (e.g. Ultimate ASI Loader as `winmm.dll`), copy `PetChirpSettings.asi`
-into `bin64`. Start the game: `PetChirpSettings.ini` and `PetChirpSettings.log` appear beside it. The log's start-up
+**With DMM:** drop `PetChirpSettings-<version>.zip` (from the Releases page) onto DMM, or Import it. Enable
+`PetChirpSettings` on the ASI Mods page, then Mount Mods. DMM puts the `.asi` in `bin64`.
+
+**By hand:** with an ASI loader in `<Crimson Desert>/bin64` (e.g. Ultimate ASI Loader as `winmm.dll`), copy
+`PetChirpSettings.asi` into `bin64`.
+
+Then start the game. `PetChirpSettings.ini` and `PetChirpSettings.log` appear beside the `.asi`, and the log's start-up
 should end with `ready: 2 pet(s) configured, calls on`.
 
-To uninstall, delete `PetChirpSettings.asi`. Nothing in your saves changes.
+The zip holds only the `.asi`: the mod writes its own `.ini` and adds your pets to it, so importing a newer version
+never resets your settings. Your settings live in `bin64PetChirpSettings.ini`; back it up before you uninstall.
+
+To uninstall, delete `PetChirpSettings.asi` (or disable it in DMM). Nothing in your saves changes.
 
 ## Settings (`PetChirpSettings.ini`)
 
