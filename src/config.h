@@ -17,4 +17,8 @@ Settings parse_settings(std::string_view text, std::vector<std::string>* warning
 // notes (optional): what happened (written / could not write) and the parser's warnings.
 Settings load_or_write_settings(const std::wstring& path, std::vector<std::string>* notes);
 
+// Appends a section for one creature (settings: as the game does) to the end of the file, after a newline if the
+// file does not end with one. Creates the file if missing. False on any I/O failure.
+bool append_section(const std::wstring& path, std::string_view header, std::uint16_t species);
+
 }

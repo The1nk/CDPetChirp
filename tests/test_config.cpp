@@ -142,3 +142,43 @@ TEST(test_name_sections)
     CHECK(find_named(s, "Baby Wyvern") && find_named(s, "Baby Wyvern")->off && find_named(s, "Baby Wyvern")->at_camp);
     CHECK(w.size() == 1); // [Kliff]
 }
+
+static std::wstring temp_ini(const wchar_t* tag)
+{
+    wchar_t tmp[MAX_PATH];
+    GetTempPathW(MAX_PATH, tmp);
+    return std::wstring(tmp) + L"PetChirpAppend" + tag + std::to_wstring(GetCurrentProcessId()) + L".ini";
+}
+
+static void write_all(const std::wstring& path, const char* text)
+{
+    FILE* f = nullptr;
+    _wfopen_s(&f, path.c_str(), L"wb");
+    if (f) {
+        std::fputs(text, f);
+        std::fclose(f);
+    }
+}
+
+static const char kRoylerBlock[] = "\n[Royler]                   ; added by Pet Chirp Settings (species 100E)\n"
+                                   "MinSecondsBetween = 0\nOff = false\nAtCamp = false\n";
+
+TEST(test_append_section)
+{
+    const std::wstring ini = temp_ini(L"a");
+    write_all(ini, "[1A17]\nOff=true\n");
+    CHECK(pcs::append_section(ini, "Royler", 0x100E));
+    CHECK(read_all(ini) == std::string("[1A17]\nOff=true\n") + kRoylerBlock);
+    auto s = pcs::parse_settings(read_all(ini), nullptr);
+    CHECK(find_named(s, "Royler") && find_named(s, "Royler")->min_ms == 0);
+    DeleteFileW(ini.c_str());
+}
+
+TEST(test_append_adds_missing_newline)
+{
+    const std::wstring ini = temp_ini(L"b");
+    write_all(ini, "[1A17]\nOff=true");
+    CHECK(pcs::append_section(ini, "Royler", 0x100E));
+    CHECK(read_all(ini) == std::string("[1A17]\nOff=true\n") + kRoylerBlock);
+    DeleteFileW(ini.c_str());
+}

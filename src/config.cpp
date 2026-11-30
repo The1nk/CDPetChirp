@@ -170,3 +170,23 @@ pcs::Settings pcs::load_or_write_settings(const std::wstring& path, std::vector<
     }
     return parse_settings(text, notes);
 }
+
+bool pcs::append_section(const std::wstring& path, std::string_view header, std::uint16_t species)
+{
+    bool ends_with_newline = true; // (an empty or missing file needs none)
+    if (FILE* r = nullptr; _wfopen_s(&r, path.c_str(), L"rb") == 0 && r) {
+        if (std::fseek(r, -1, SEEK_END) == 0) ends_with_newline = std::fgetc(r) == '\n';
+        std::fclose(r);
+    }
+    std::string head = "[" + std::string(header) + "]";
+    head.append(head.size() < 27 ? 27 - head.size() : 1, ' '); // (comments line up at column 28, as in the default file)
+    char code[8];
+    std::snprintf(code, sizeof code, "%04X", species);
+    const std::string block = std::string(ends_with_newline ? "" : "\n") + "\n" + head +
+                              "; added by Pet Chirp Settings (species " + code + ")\n" +
+                              "MinSecondsBetween = 0\nOff = false\nAtCamp = false\n";
+    FILE* a = nullptr;
+    if (_wfopen_s(&a, path.c_str(), L"ab") != 0 || !a) return false;
+    const bool wrote = std::fwrite(block.data(), 1, block.size(), a) == block.size();
+    return std::fclose(a) == 0 && wrote;
+}
