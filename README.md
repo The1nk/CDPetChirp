@@ -1,0 +1,62 @@
+# Pet Chirp Settings (Crimson Desert)
+
+Make your pets call less often, or not at all, separately for each kind of pet. Made for the Baby Wyvern, whose
+screech every 8 seconds pulls focus, but every pet can have its own setting.
+
+Status: **0.1.0.** Built for Crimson Desert 2.06.00 (Steam build 26949954).
+
+## What it does
+
+- **Only your pets.** A pet that follows you is always yours. A creature of the same kind out in the world is left
+  alone, unless you turn on `AtCamp` for that kind of pet (see below).
+- **Only calls.** Wing flaps, footsteps and every other sound play as usual.
+- **Less often, or off.** Per kind of pet, a minimum number of seconds between calls; calls in between are skipped.
+  Or `Off = true` for none at all.
+- **At camp, too (optional).** A pet resting at your camp doesn't follow you, so the game treats it like any other
+  creature. `AtCamp = true` applies the setting there as well. Because the game can't tell your resting pet from a
+  wild one of the same kind, this also covers wild creatures of that kind.
+
+## Install
+
+With an ASI loader in `<Crimson Desert>/bin64` (e.g. Ultimate ASI Loader as `winmm.dll`), copy `PetChirpSettings.asi`
+into `bin64`. Start the game: `PetChirpSettings.ini` and `PetChirpSettings.log` appear beside it. The log's start-up
+should end with `ready: 2 pet(s) configured, calls on`.
+
+To uninstall, delete `PetChirpSettings.asi`. Nothing in your saves changes.
+
+## Settings (`PetChirpSettings.ini`)
+
+Written with these defaults on the first start (an existing file is never overwritten). Changes apply on the next game
+start.
+
+```ini
+[Options]
+Verbose = false            ; log every call of a configured pet (played / skipped)
+
+[1A17]                     ; Baby Wyvern
+MinSecondsBetween = 60     ; at most one call a minute (0 = as the game does)
+Off = false                ; true = never
+AtCamp = true              ; also when it is not following you (e.g. at camp); also covers wild creatures of this species
+
+[19E0]                     ; Abyss cat
+MinSecondsBetween = 0
+```
+
+Each section is a pet's **species code**. To set a new pet, summon it and let it call: the log says
+`a pet called: species XXXX (following you). Add [XXXX] to PetChirpSettings.ini to set it.` Add a section with that
+code and the settings you want.
+
+The gap is real time: after a long pause or a menu, a pet may call once right away.
+
+## Not yet
+
+- Volume per pet.
+- Pet names instead of codes.
+- Telling your resting pet from a wild one at camp (until then, `AtCamp` covers both).
+- A meow the game plays as an ordinary sound effect (the cat jumping off your shoulder) is not a call and is not
+  affected.
+
+## Build
+
+`build.cmd` (Visual Studio 2022 or later with the C++ tools): builds the plugin, runs the unit tests, and checks the
+game addresses against `CrimsonDesert.exe` on disk (`PetChirpResolveTest`).
