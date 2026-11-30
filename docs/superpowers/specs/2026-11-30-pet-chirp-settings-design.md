@@ -110,8 +110,9 @@ AtCamp = true              ; also when it is not following you (e.g. at camp); a
 MinSecondsBetween = 0
 ```
 
-Defaults when the file is missing: the mod writes the file above with the wyvern at 60 s and the cat at 0 (the
-player can change both). An unknown species called by a `ChildOnly` actor is logged once per session, so the player
+**When the file is missing, the mod writes it** (as Gear Hide Wheel writes its `.ini`), with the content above:
+the wyvern at 60 s with `AtCamp` on, the cat at 0. It then uses those values for that session. An existing file is
+never overwritten. An unknown species called by a `ChildOnly` actor is logged once per session, so the player
 can find a new pet's code.
 
 ## Constraints
