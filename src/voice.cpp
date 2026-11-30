@@ -2,6 +2,7 @@
 
 #include "addrs.h"
 #include "log.h"
+#include "ini_writer.h"
 #include "mem.h"
 
 #include <windows.h>
@@ -42,16 +43,18 @@ std::uint64_t __fastcall voice_fire_hook(std::uint64_t handler, std::uint64_t ou
         std::uint32_t none = 0;
         if (pcs::writable(out, 4) && pcs::rd(pcs::g_base + pcs::kRvaNoSoundId, none)) {
             *reinterpret_cast<std::uint32_t*>(out) = none;
-            if (g_throttle->settings().verbose) LOG("species %04X (%s): skipped", species, where);
+            if (g_throttle->settings().verbose)
+                LOG("species %s (%04X) (%s): skipped", g_throttle->name_of(species).c_str(), species, where);
             return out;
         }
     } else if (v == pcs::Verdict::NotOurs) {
-        if (kind == pcs::ActorKind::Child && g_throttle->take_new_creature(species, kind))
-            LOG("something following you called: species %04X. If it is a pet, add [%04X] to PetChirpSettings.ini to set it.", species,
-                species);
+        if (kind == pcs::ActorKind::Child)
+            if (auto header = g_throttle->take_new_creature(species, kind)) // (once per creature; written off this thread)
+                pcs::queue_ini_append(std::move(*header), g_throttle->name_of(species), species);
         return g_orig(handler, out, a3, a4, actor_ref, a6, a7, a8, a9, a10);
     }
-    if (g_throttle->settings().verbose) LOG("species %04X (%s): played", species, where);
+    if (g_throttle->settings().verbose)
+        LOG("species %s (%04X) (%s): played", g_throttle->name_of(species).c_str(), species, where);
     return g_orig(handler, out, a3, a4, actor_ref, a6, a7, a8, a9, a10);
 }
 
