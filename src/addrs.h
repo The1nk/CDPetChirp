@@ -17,6 +17,11 @@ extern std::uint64_t kOffActorComp;     // actor -> component
 extern std::uint64_t kOffCompStatus;    // component -> status component (ClientStatusActorComponent)
 extern std::uint64_t kOffStatusSpecies; // status component: u16 species (character key)
 
+extern std::uint64_t kRvaSpeciesInfo;        // info* (const u16* species): creature info; *kRvaDefaultSpeciesInfo if unknown
+extern std::uint64_t kRvaDefaultSpeciesInfo; // -> the default (unknown) creature info
+extern std::uint64_t kOffInfoName;           // info -> text object; its vfunc 1 (text, 0): the display name (UTF-8)
+extern bool g_names_ok;                      // both name addresses resolved (names do not gate the calls)
+
 extern int g_offsets_confirmed; // offsets the game's own code agreed on at the last resolve (0..2)
 
 // True if all five addresses resolved (unresolved ones are 0). search_only: test mode, no cache, no known build.

@@ -9,12 +9,24 @@
 
 namespace pcs::sigs {
 
-enum : std::int16_t { kVoiceSoundVt, kChildActorVt, kNormalActorVt, kVoiceFire, kNoSoundId, kCount };
+enum : std::int16_t { kVoiceSoundVt, kChildActorVt, kNormalActorVt, kVoiceFire, kNoSoundId, kSpeciesInfo, kDefaultSpeciesInfo, kCount };
 
 // The fire function writes the "no sound" id (a global) to its out parameter on the path where nothing plays:
 // mov eax, [rip+id]; mov [r15], eax; mov rax, r15 (r15 = the out parameter).
 constexpr resolver::Alt kAltsNoSoundId[] = {
     {resolver::AltKind::Within, "8B 05 ?? ?? ?? ?? 41 89 07 49 8B C7", 0, 2, 6, kVoiceFire, 0, 0x800fda},
+};
+
+// Species code -> creature info: the standalone getter (const u16* key) of the game's most-used table. Its start is
+// the generic getter shape (25 getters share it): found by three unique call sites, checked against that shape.
+constexpr resolver::Alt kAltsSpeciesInfo[] = {
+    {resolver::AltKind::Ref, "E8 ?? ?? ?? ?? 48 83 C0 70 41 BF FF FF 00 00 66", 0, 1, 5, -1, 0, 0x9473e2},
+    {resolver::AltKind::Ref, "E8 ?? ?? ?? ?? 0F B7 88 90 00 00 00 66 89 8D E0", 0, 1, 5, -1, 0, 0x11a380b},
+    {resolver::AltKind::Ref, "E8 ?? ?? ?? ?? 0F B7 88 A4 00 00 00 66 89 8D E0", 0, 1, 5, -1, 0, 0x2375eef},
+};
+// The getter returns *default when the key is unknown: mov rcx, [rip+default]; test rax, rax; cmovnz rcx, rax.
+constexpr resolver::Alt kAltsDefaultSpeciesInfo[] = {
+    {resolver::AltKind::Within, "48 8B 0D ?? ?? ?? ?? 48 85 C0 48 0F 45 C8", 0, 3, 7, kSpeciesInfo, 0, 0x3e55a3},
 };
 
 constexpr resolver::Recipe kRecipes[] = {
@@ -25,6 +37,9 @@ constexpr resolver::Recipe kRecipes[] = {
     {"kRvaVoiceFire", resolver::Kind::Func, 0x800a10, nullptr, nullptr, kVoiceSoundVt, 1, nullptr, 0,
      "48 8B C4 48 89 58 08 48 89 70 18 48 89 78 20 48 89 50 10 55 41 54 41 55 41 56 41 57 48 8D 6C 24 80 48 81 EC 80 01 00 00"},
     {"kRvaNoSoundId", resolver::Kind::Data, 0x737bc10, nullptr, nullptr, -1, 0, kAltsNoSoundId, 1, nullptr},
+    {"kRvaSpeciesInfo", resolver::Kind::Func, 0x3e5590, nullptr, nullptr, -1, 0, kAltsSpeciesInfo, 3,
+     "48 83 EC 28 0F B7 11 48 8B 0D ?? ?? ?? ?? E8 ?? ?? ?? ?? 48 8B 0D ?? ?? ?? ?? 48 85 C0 48 0F 45 C8 48 8B C1 48 83 C4 28 C3"},
+    {"kRvaDefaultSpeciesInfo", resolver::Kind::Data, 0x736cf90, nullptr, nullptr, -1, 0, kAltsDefaultSpeciesInfo, 1, nullptr},
 };
 static_assert(std::size(kRecipes) == kCount);
 
