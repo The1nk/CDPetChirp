@@ -15,6 +15,7 @@ pcs::Throttle::Throttle(Settings s) : settings_(std::move(s))
 
 pcs::Verdict pcs::Throttle::decide(std::uint16_t species, ActorKind kind, std::uint64_t now_ms)
 {
+    if (species == kNoSpecies) return Verdict::NotOurs;
     auto it = rules_.find(species); // (rules_ never changes after construction: no lock needed to read it)
     if (it == rules_.end()) return Verdict::NotOurs;
     const PetRule& r = it->second;
@@ -31,7 +32,13 @@ pcs::Verdict pcs::Throttle::decide(std::uint16_t species, ActorKind kind, std::u
 
 bool pcs::Throttle::first_unknown_child(std::uint16_t species)
 {
-    if (rules_.count(species)) return false;
+    if (species == kNoSpecies || rules_.count(species)) return false;
     std::lock_guard<std::mutex> lock(mu_);
     return reported_.insert(species).second;
+}
+
+
+bool pcs::calls_allowed(bool all_addresses, int offsets_confirmed, int offsets_total)
+{
+    return all_addresses && offsets_confirmed == offsets_total;
 }

@@ -44,8 +44,13 @@ DWORD WINAPI init_thread(LPVOID)
     g_throttle = std::make_unique<pcs::Throttle>(std::move(settings));
 
     pcs::g_base = game::main_module().base;
-    pcs::resolve_addresses(dir + L"PetChirpSettings.cache", false);
-    const bool on = pcs::install_voice(g_throttle.get());
+    const bool all = pcs::resolve_addresses(dir + L"PetChirpSettings.cache", false);
+    bool on = false;
+    if (!pcs::calls_allowed(all, pcs::g_offsets_confirmed, 2))
+        LOG("calls: %s; pets call as the game does", all ? "the game's code no longer confirms where the species is read (game update?)"
+                                                          : "a game address was not found (unsupported game version?)");
+    else
+        on = pcs::install_voice(g_throttle.get());
     LOG("ready: %zu pet(s) configured, calls %s", pets, on ? "on" : "OFF");
     return 0;
 }

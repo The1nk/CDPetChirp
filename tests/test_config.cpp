@@ -98,3 +98,19 @@ TEST(test_load_or_write)
     DeleteFileW(ini.c_str());
     RemoveDirectoryW(dir.c_str());
 }
+
+TEST(test_bom_is_ignored)
+{
+    std::vector<std::string> w;
+    auto s = pcs::parse_settings("\xEF\xBB\xBF[1A17]\r\nOff=true\r\n", &w);
+    CHECK(w.empty());
+    CHECK(find_rule(s, 0x1A17) && find_rule(s, 0x1A17)->off);
+}
+
+TEST(test_ffff_section_is_rejected)
+{
+    std::vector<std::string> w;
+    auto s = pcs::parse_settings("[FFFF]\nOff=true\n", &w);
+    CHECK(s.pets.empty());
+    CHECK(w.size() == 1);
+}

@@ -76,3 +76,20 @@ TEST(test_concurrent_decide_plays_once)
     for (auto& x : th) x.join();
     CHECK(played == 1);
 }
+
+TEST(test_unreadable_species_is_never_ours)
+{
+    pcs::Settings s = wyvern_cat();
+    s.pets.push_back({0xFFFF, 60000, true, true}); // a [FFFF] section must not catch unreadable callers
+    pcs::Throttle t(s);
+    CHECK(t.decide(0xFFFF, pcs::ActorKind::Child, 0) == pcs::Verdict::NotOurs);
+    CHECK(t.decide(0xFFFF, pcs::ActorKind::Normal, 0) == pcs::Verdict::NotOurs);
+    CHECK(!t.first_unknown_child(0xFFFF)); // never suggested as "a pet called"
+}
+
+TEST(test_calls_only_with_confirmed_offsets)
+{
+    CHECK(pcs::calls_allowed(true, 2, 2));
+    CHECK(!pcs::calls_allowed(true, 1, 2)); // the game's code contradicts an offset (or no witness): off
+    CHECK(!pcs::calls_allowed(false, 2, 2));
+}

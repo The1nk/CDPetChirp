@@ -48,6 +48,7 @@ bool parse_species(std::string_view s, std::uint16_t& out)
         if (!std::isxdigit(static_cast<unsigned char>(c))) return false;
         v = v * 16 + static_cast<std::uint32_t>(std::isdigit(static_cast<unsigned char>(c)) ? c - '0' : std::tolower(c) - 'a' + 10);
     }
+    if (v == 0xFFFF) return false; // (what an unreadable species reads as: never a pet)
     out = static_cast<std::uint16_t>(v);
     return true;
 }
@@ -70,6 +71,7 @@ void warn(std::vector<std::string>* w, std::string text)
 
 pcs::Settings pcs::parse_settings(std::string_view text, std::vector<std::string>* warnings)
 {
+    if (text.size() >= 3 && text.substr(0, 3) == "﻿") text.remove_prefix(3); // (a UTF-8 BOM some editors write)
     Settings s;
     enum class Section { None, Options, Pet, Ignored } section = Section::None;
     size_t pet = 0; // index in s.pets while in a pet section

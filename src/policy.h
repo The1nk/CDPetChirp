@@ -26,6 +26,12 @@ enum class Verdict : std::uint8_t { Play, Skip, NotOurs };
 // Child: the player's summoned (following) creatures; Normal: everything else in the world; Other: unknown.
 ActorKind classify(std::uint64_t actor_vtable, std::uint64_t child_vtable, std::uint64_t normal_vtable);
 
+// Whether the hook may act at all: every address found and every offset confirmed by the game's own code
+// (an offset a patch moved, or one no witness confirmed, could read the wrong field: never skip on doubt).
+bool calls_allowed(bool all_addresses, int offsets_confirmed, int offsets_total);
+
+constexpr std::uint16_t kNoSpecies = 0xFFFF; // what an unreadable species reads as: never a pet
+
 class Throttle {
 public:
     explicit Throttle(Settings s);
