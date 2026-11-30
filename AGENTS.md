@@ -51,8 +51,9 @@ reasoning are in `docs/superpowers/specs/2026-11-30-pet-chirp-settings-design.md
   - Kliff `0000`, Damiane `0003`, Oongka `0005`.
 - **Which creatures are the player's.** The player's summoned, following creatures are `pa::ClientChildOnlyInGameActor`
   (a vtable compare). Every other creature, including a pet resting at camp, is `pa::ClientNormalInGameActor`.
-  - `ChildOnly` is not only pets: unidentified followers `100E` and `1AD5` showed up too, which is why the species
-    must also match.
+  - `ChildOnly` actors are the player's own creatures, pets and mounts, even ones not summoned: Royler `100E` and the
+    Wyvern `1AD5` are the player's mounts and called in sessions where neither was out. Kliff's variants `0A8A`,
+    `0A90` and `0A91` (story versions) are never added.
   - No pointer link from the player to a pet was found (two levels deep); ownership is probably by entity id.
 - **Names.** Species code to creature info: the standalone getter `+3E5590` (`const u16* key`; returns
   `*(+736CF90)`, the default info, for an unknown key). The game's most-used table (`+73F2178`, 7,602 entries).
