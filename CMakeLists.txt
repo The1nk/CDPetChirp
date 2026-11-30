@@ -13,3 +13,10 @@ add_executable(PetChirpTests tests/test_main.cpp tests/test_policy.cpp tests/tes
 target_include_directories(PetChirpTests PRIVATE src tests)
 target_compile_definitions(PetChirpTests PRIVATE ${PCS_DEFS})
 target_compile_options(PetChirpTests PRIVATE ${PCS_OPTS})
+
+# Offline harness: the game addresses, found by search alone in the exe on disk.
+set(PCS_GAME_SOURCES src/addrs.cpp src/mem.cpp src/resolver.cpp src/log.cpp src/game.cpp)
+add_executable(PetChirpResolveTest tools/resolve_test.cpp ${PCS_GAME_SOURCES})
+target_include_directories(PetChirpResolveTest PRIVATE src)
+target_compile_definitions(PetChirpResolveTest PRIVATE ${PCS_DEFS})
+target_compile_options(PetChirpResolveTest PRIVATE ${PCS_OPTS})

@@ -10,4 +10,7 @@ cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release >nul || exit /b 1
 cmake --build build || exit /b 1
 echo --- unit tests
 build\PetChirpTests.exe || exit /b 1
+echo --- resolve test (the game's exe, by search alone)
+set "CDEXE=C:\Program Files (x86)\Steam\steamapps\common\Crimson Desert\bin64\CrimsonDesert.exe"
+if exist "%CDEXE%" (build\PetChirpResolveTest.exe "%CDEXE%" || exit /b 1) else (echo skipped: "%CDEXE%" not found)
 echo All done.
