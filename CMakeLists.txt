@@ -9,7 +9,7 @@ set(PCS_DEFS WIN32_LEAN_AND_MEAN NOMINMAX UNICODE _UNICODE _CRT_SECURE_NO_WARNIN
 set(PCS_OPTS /W4 /permissive- /utf-8)
 
 # Unit tests: the pure logic (no game).
-add_executable(PetChirpTests tests/test_main.cpp tests/test_policy.cpp src/policy.cpp)
+add_executable(PetChirpTests tests/test_main.cpp tests/test_policy.cpp tests/test_config.cpp src/policy.cpp src/config.cpp)
 target_include_directories(PetChirpTests PRIVATE src tests)
 target_compile_definitions(PetChirpTests PRIVATE ${PCS_DEFS})
 target_compile_options(PetChirpTests PRIVATE ${PCS_OPTS})
