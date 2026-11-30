@@ -93,3 +93,12 @@ TEST(test_calls_only_with_confirmed_offsets)
     CHECK(!pcs::calls_allowed(true, 1, 2)); // the game's code contradicts an offset (or no witness): off
     CHECK(!pcs::calls_allowed(false, 2, 2));
 }
+
+TEST(test_playable_characters_are_never_suggested_as_pets)
+{
+    pcs::Throttle t(wyvern_cat());
+    CHECK(!t.first_unknown_child(0x0000)); // Kliff
+    CHECK(!t.first_unknown_child(0x0003)); // Damiane
+    CHECK(!t.first_unknown_child(0x0005)); // Oongka
+    CHECK(t.first_unknown_child(0x100E));  // another follower: still reported once
+}

@@ -97,7 +97,7 @@ On each VoiceSound fire:
 
 ```ini
 ; Pet Chirp Settings - how often each of your pets may call. Changes apply on the next game start.
-; Sections are pet species codes (see PetChirpSettings.log: "a pet called: species ...").
+; Sections are pet species codes (see PetChirpSettings.log: "something following you called: species ...").
 [Options]
 Verbose = false            ; log every call of a configured pet (played / skipped)
 

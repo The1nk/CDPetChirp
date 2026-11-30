@@ -7,6 +7,7 @@
 namespace pcs {
 
 bool readable(std::uint64_t p, std::size_t n); // committed, readable, not a guard page, all in one region
+bool writable(std::uint64_t p, std::size_t n); // as readable, with write access
 bool rd(std::uint64_t p, void* out, std::size_t n);
 std::uint64_t rp(std::uint64_t p); // the pointer at p, or 0
 

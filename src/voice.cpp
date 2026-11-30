@@ -36,18 +36,18 @@ std::uint64_t __fastcall voice_fire_hook(std::uint64_t handler, std::uint64_t ou
     if (!caller_of(actor_ref, species, kind)) return g_orig(handler, out, a3, a4, actor_ref, a6, a7, a8, a9, a10);
 
     const pcs::Verdict v = g_throttle->decide(species, kind, GetTickCount64());
-    const char* where = kind == pcs::ActorKind::Child ? "following" : "at camp";
+    const char* where = kind == pcs::ActorKind::Child ? "following" : "not following (AtCamp)";
     if (v == pcs::Verdict::Skip) {
         // What the game does when no sound plays: the "no sound" id in *out, and out returned.
         std::uint32_t none = 0;
-        if (pcs::readable(out, 4) && pcs::rd(pcs::g_base + pcs::kRvaNoSoundId, none)) {
+        if (pcs::writable(out, 4) && pcs::rd(pcs::g_base + pcs::kRvaNoSoundId, none)) {
             *reinterpret_cast<std::uint32_t*>(out) = none;
             if (g_throttle->settings().verbose) LOG("species %04X (%s): skipped", species, where);
             return out;
         }
     } else if (v == pcs::Verdict::NotOurs) {
         if (kind == pcs::ActorKind::Child && g_throttle->first_unknown_child(species))
-            LOG("a pet called: species %04X (following you). Add [%04X] to PetChirpSettings.ini to set it.", species,
+            LOG("something following you called: species %04X. If it is a pet, add [%04X] to PetChirpSettings.ini to set it.", species,
                 species);
         return g_orig(handler, out, a3, a4, actor_ref, a6, a7, a8, a9, a10);
     }

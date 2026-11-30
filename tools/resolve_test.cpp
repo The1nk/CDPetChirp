@@ -4,6 +4,7 @@
 #include "addrs.h"
 #include "log.h"
 #include "resolver.h"
+#include "sigs.h"
 
 #include <windows.h>
 #include <cstdio>
@@ -24,14 +25,19 @@ int wmain(int argc, wchar_t** argv)
     resolver::set_test_image(base);
     pcs::g_base = base;
     bool all = pcs::resolve_addresses(L"", true);
+    // (expected values: the known build's, straight from the recipes, so they are kept in one place)
+    namespace sg = pcs::sigs;
     struct {
         const char* name;
         std::uint64_t got, want;
     } expect[] = {
-        {"kRvaVoiceSoundVt", pcs::kRvaVoiceSoundVt, 0x5B230E0}, {"kRvaChildActorVt", pcs::kRvaChildActorVt, 0x5B237D0},
-        {"kRvaNormalActorVt", pcs::kRvaNormalActorVt, 0x5B23CE8}, {"kRvaVoiceFire", pcs::kRvaVoiceFire, 0x800A10},
-        {"kRvaNoSoundId", pcs::kRvaNoSoundId, 0x737BC10},         {"kOffActorComp", pcs::kOffActorComp, 0x68},
-        {"kOffCompStatus", pcs::kOffCompStatus, 0x20},
+        {sg::kRecipes[sg::kVoiceSoundVt].name, pcs::kRvaVoiceSoundVt, sg::kRecipes[sg::kVoiceSoundVt].known},
+        {sg::kRecipes[sg::kChildActorVt].name, pcs::kRvaChildActorVt, sg::kRecipes[sg::kChildActorVt].known},
+        {sg::kRecipes[sg::kNormalActorVt].name, pcs::kRvaNormalActorVt, sg::kRecipes[sg::kNormalActorVt].known},
+        {sg::kRecipes[sg::kVoiceFire].name, pcs::kRvaVoiceFire, sg::kRecipes[sg::kVoiceFire].known},
+        {sg::kRecipes[sg::kNoSoundId].name, pcs::kRvaNoSoundId, sg::kRecipes[sg::kNoSoundId].known},
+        {sg::kOffsets[0].name, pcs::kOffActorComp, sg::kOffsets[0].known},
+        {sg::kOffsets[1].name, pcs::kOffCompStatus, sg::kOffsets[1].known},
     };
     int bad = all ? 0 : 1;
     for (const auto& e : expect) {

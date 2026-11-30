@@ -25,7 +25,7 @@ reasoning are in `docs/superpowers/specs/2026-11-30-pet-chirp-settings-design.md
 |---|---|
 | `src/policy.*` | Pure decision logic: rules, `classify` (child / normal actor), `Throttle::decide` (one clock per species, thread-safe), `calls_allowed`. Unit-tested; no game access. |
 | `src/config.*` | `.ini`: `kDefaultIni` (must match the spec's default text), a tolerant parser (warnings, never fails), write-when-missing (never overwrite). Unit-tested. |
-| `src/mem.*` | Validated reads of game memory (`readable` via `VirtualQuery`, `rd`, `rp`). |
+| `src/mem.*` | Validated reads of game memory (`readable` via `VirtualQuery`, `rd`, `rp`, `writable`; asked fresh every time, never cached). |
 | `src/sigs.h`, `src/addrs.*` | Hand-written resolver recipes for the five game addresses and two offsets, plus `resolve_addresses`. |
 | `src/voice.*` | The hook on the VoiceSound fire function. |
 | `src/main.cpp` | `DllMain` (only inside `CrimsonDesert.exe`) and the init thread: log, settings, resolve, hook, "ready" line. |
@@ -75,8 +75,8 @@ reasoning are in `docs/superpowers/specs/2026-11-30-pet-chirp-settings-design.md
    - `vtable ".?AVClientFrameEventVoiceSound@pa@@" 4` gives the vtable and slot 1.
    - `dump <fire rva> 0x80` shows the prologue.
    - `find "<pattern>"` checks that a pattern is still unique.
-   Update the known values and patterns in `src/sigs.h` and `src/addrs.cpp`, and the expected values in
-   `tools/resolve_test.cpp`.
+   Update the known values and patterns in `src/sigs.h` and the defaults in `src/addrs.cpp`. The harness takes its
+   expected values from `sigs.h`.
 3. Gear Hide Wheel's 2.06.00 update (in its repo history) shows a full re-find by hand, if the game changes more.
 
 ## Testing in game
@@ -85,7 +85,7 @@ reasoning are in `docs/superpowers/specs/2026-11-30-pet-chirp-settings-design.md
   `C:\Program Files (x86)\Steam\steamapps\common\Crimson Desert\bin64`. Check the game isn't running first
   (`tasklist | grep -i crimsondesert`).
 - Set `Verbose = true` in `bin64\PetChirpSettings.ini`. `PetChirpSettings.log` then shows every configured pet's
-  call as `species XXXX (following|at camp): played|skipped`.
+  call as `species XXXX (following|not following (AtCamp)): played|skipped`.
 - A healthy start-up ends with `ready: N pet(s) configured, calls on`.
 - The player does the playing. Ask them to summon the pet, stay near it, and report back. Then read the log.
 - Also check `bin64\EnhancedPets.log` for `[fault]` lines naming this plugin.

@@ -2,6 +2,11 @@
 // addrs.cpp. Indices matter: slot recipes and Within anchors name the recipe they depend on by index.
 #pragma once
 
+#include "resolver.h"
+
+#include <cstdint>
+#include <iterator>
+
 namespace pcs::sigs {
 
 enum : std::int16_t { kVoiceSoundVt, kChildActorVt, kNormalActorVt, kVoiceFire, kNoSoundId, kCount };

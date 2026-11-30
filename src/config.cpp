@@ -7,7 +7,7 @@
 
 const char pcs::kDefaultIni[] =
     "; Pet Chirp Settings - how often each of your pets may call. Changes apply on the next game start.\n"
-    "; Sections are pet species codes (see PetChirpSettings.log: \"a pet called: species ...\").\n"
+    "; Sections are pet species codes (see PetChirpSettings.log: \"something following you called: species ...\").\n"
     "[Options]\n"
     "Verbose = false            ; log every call of a configured pet (played / skipped)\n"
     "\n"
@@ -151,9 +151,12 @@ pcs::Settings pcs::parse_settings(std::string_view text, std::vector<std::string
 pcs::Settings pcs::load_or_write_settings(const std::wstring& path, std::vector<std::string>* notes)
 {
     std::string text;
-    if (GetFileAttributesW(path.c_str()) == INVALID_FILE_ATTRIBUTES) {
+    const bool missing = GetFileAttributesW(path.c_str()) == INVALID_FILE_ATTRIBUTES &&
+                         (GetLastError() == ERROR_FILE_NOT_FOUND || GetLastError() == ERROR_PATH_NOT_FOUND);
+    if (missing) {
         FILE* w = nullptr;
-        bool written = _wfopen_s(&w, path.c_str(), L"wb") == 0 && w;
+        // (exclusive create: if the file appeared meanwhile, or the attribute check misled us, it is never truncated)
+        bool written = _wfopen_s(&w, path.c_str(), L"wbx") == 0 && w;
         if (written) {
             written = std::fwrite(kDefaultIni, 1, sizeof kDefaultIni - 1, w) == sizeof kDefaultIni - 1;
             written = std::fclose(w) == 0 && written;

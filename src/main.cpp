@@ -11,9 +11,9 @@
 
 namespace {
 
-constexpr const char* kVersion = "0.1.0";
+constexpr const char* kVersion = "0.1.1";
 HMODULE g_self = nullptr;
-std::unique_ptr<pcs::Throttle> g_throttle; // (lives as long as the game: the hook uses it)
+std::unique_ptr<pcs::Throttle> g_throttle; // (the hook uses it until the DLL unloads: the game is gone by then)
 
 bool in_game_process()
 {

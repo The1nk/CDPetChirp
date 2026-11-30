@@ -3,7 +3,7 @@
 Make your pets call less often, or not at all, separately for each kind of pet. Made for the Baby Wyvern, whose
 screech every 8 seconds pulls focus, but every pet can have its own setting.
 
-Status: **0.1.0.** Built for Crimson Desert 2.06.00 (Steam build 26949954).
+Status: **0.1.1.** Built for Crimson Desert 2.06.00 (Steam build 26949954).
 
 ## What it does
 
@@ -43,8 +43,8 @@ MinSecondsBetween = 0
 ```
 
 Each section is a pet's **species code**. To set a new pet, summon it and let it call: the log says
-`a pet called: species XXXX (following you). Add [XXXX] to PetChirpSettings.ini to set it.` Add a section with that
-code and the settings you want.
+`something following you called: species XXXX. If it is a pet, add [XXXX] to PetChirpSettings.ini to set it.` Add a
+section with that code and the settings you want. (Other followers show up too; your characters never do.)
 
 The gap is real time: after a long pause or a menu, a pet may call once right away.
 

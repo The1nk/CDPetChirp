@@ -114,3 +114,14 @@ TEST(test_ffff_section_is_rejected)
     CHECK(s.pets.empty());
     CHECK(w.size() == 1);
 }
+
+TEST(test_parse_more_odd_lines)
+{
+    std::vector<std::string> w;
+    auto s = pcs::parse_settings("[Options]\nVerbose = sure\n[1A17\nMinSecondsBetween =\nOff = TRUE\n[19E0]\r\nAtCamp=1\r\n", &w);
+    CHECK(!s.verbose);                                                     // "sure": false, warned
+    CHECK(find_rule(s, 0x1A17) && find_rule(s, 0x1A17)->min_ms == 0);      // empty value: 0, warned
+    CHECK(find_rule(s, 0x1A17) && find_rule(s, 0x1A17)->off);              // header without ']' still names it
+    CHECK(find_rule(s, 0x19E0) && find_rule(s, 0x19E0)->at_camp);          // CRLF lines
+    CHECK(w.size() == 2);
+}

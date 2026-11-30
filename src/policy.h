@@ -32,6 +32,9 @@ bool calls_allowed(bool all_addresses, int offsets_confirmed, int offsets_total)
 
 constexpr std::uint16_t kNoSpecies = 0xFFFF; // what an unreadable species reads as: never a pet
 
+// Kliff, Damiane, Oongka: followers, never suggested as pets.
+constexpr bool is_playable(std::uint16_t species) { return species == 0x0000 || species == 0x0003 || species == 0x0005; }
+
 class Throttle {
 public:
     explicit Throttle(Settings s);

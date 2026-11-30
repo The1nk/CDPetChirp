@@ -32,7 +32,7 @@ pcs::Verdict pcs::Throttle::decide(std::uint16_t species, ActorKind kind, std::u
 
 bool pcs::Throttle::first_unknown_child(std::uint16_t species)
 {
-    if (species == kNoSpecies || rules_.count(species)) return false;
+    if (species == kNoSpecies || is_playable(species) || rules_.count(species)) return false;
     std::lock_guard<std::mutex> lock(mu_);
     return reported_.insert(species).second;
 }
