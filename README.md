@@ -28,7 +28,7 @@ Then start the game. `PetChirpSettings.ini` and `PetChirpSettings.log` appear be
 should end with `ready: 2 pet(s) configured, calls on`.
 
 The zip holds only the `.asi`: the mod writes its own `.ini` and adds your pets to it, so importing a newer version
-never resets your settings. Your settings live in `bin64PetChirpSettings.ini`; back it up before you uninstall.
+never resets your settings. Your settings live in `bin64\PetChirpSettings.ini`; back it up before you uninstall.
 
 To uninstall, delete `PetChirpSettings.asi` (or disable it in DMM). Nothing in your saves changes.
 
