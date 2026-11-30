@@ -91,3 +91,8 @@ game addresses against `CrimsonDesert.exe` on disk (`PetChirpResolveTest`).
   (MIT, `third_party/GearHideWheel-LICENSE.txt`), which derives in part from Outfit Manager by Strahlimeier
   (MIT, `third_party/OutfitManager-LICENSE.txt`).
 - [MinHook](https://github.com/TsudaKageyu/minhook) v1.3.4 (BSD 2-Clause, `third_party/minhook/LICENSE.txt`).
+
+## License
+
+MIT (see `LICENSE`): use it, change it, share it. The bundled third-party code keeps its own permissive licence
+(see Credits).
