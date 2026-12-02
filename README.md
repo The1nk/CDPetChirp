@@ -1,3 +1,5 @@
+> **Archived.** Development moved to a private monorepo on 2026-12-02. This repo is no longer updated.
+
 # Pet Chirp Settings (Crimson Desert)
 
 Make your pets call less often, or not at all, separately for each kind of pet. Made for the Baby Wyvern, whose
